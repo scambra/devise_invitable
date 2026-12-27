@@ -9,6 +9,9 @@
   digest lookup and verification after cleaning up their data
 - Add `invitations_dependent` with `:nullify` as the backwards-compatible
   default and `:destroy` as an opt-in for resource-owned invitation records
+- Find the invited resource when it registers directly with its email in other
+  case or with surrounding whitespace, following `case_insensitive_keys` and
+  `strip_whitespace_keys`
 
 ## 3.1.0
 
