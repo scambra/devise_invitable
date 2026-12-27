@@ -55,7 +55,22 @@ class DeviseInvitable::RegistrationsControllerTest < ActionController::TestCase
     assert !@invitee.confirmed?
   end
 
-  test "non-invited users may still sign up directly by themselves" do
+  test 'invited users may sign up with their email in other case or with spaces around it' do
+    [' invitee@example.org', 'Another@Example.org'].each do |typed_email|
+      invitee = User.invite!(email: typed_email.strip.downcase)
+      invitation = invitee.current_invitation
+
+      assert_no_difference('User.count') do
+        post :create, params: {user: {email: typed_email, password: '1password', bio: '.'}}
+      end
+
+      assert_empty @controller.send(:resource).errors
+      assert invitee.reload.valid_password?('1password')
+      assert_equal 'registered', invitation.reload.superseded_reason
+    end
+  end
+
+  test 'non-invited users may still sign up directly by themselves' do
     register_email = 'invitee@example.org'
     # sign_up the invitee
     assert_difference('ActionMailer::Base.deliveries.size') do

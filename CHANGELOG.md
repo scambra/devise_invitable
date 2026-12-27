@@ -7,6 +7,9 @@
   `devise_invitable:upgrade_invitation_digests` and migrate
 - Add `allow_legacy_invite_key_digests` so applications can disable legacy
   digest lookup and verification after cleaning up their data
+- Find the invited resource when it registers directly with its email in other
+  case or with surrounding whitespace, following `case_insensitive_keys` and
+  `strip_whitespace_keys`
 
 ## 3.1.0
 
