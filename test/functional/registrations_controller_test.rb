@@ -70,6 +70,66 @@ class DeviseInvitable::RegistrationsControllerTest < ActionController::TestCase
     end
   end
 
+  test 'direct registration finds an invitee by a custom key without email' do
+    User.stubs(:invite_key).returns(username: /\A.+\z/)
+    User.stubs(:case_insensitive_keys).returns([:username])
+    User.stubs(:strip_whitespace_keys).returns([:username])
+    User.stubs(:devise_parameter_filter).returns(Devise::ParameterFilter.new([:username], [:username]))
+    invitee = User.invite!(username: 'invitee', email: 'invitee@example.org', skip_invitation: true)
+
+    resource = @controller.send(:build_resource, username: ' Invitee ', password: '1password')
+
+    assert_equal invitee.id, resource.id
+    assert_equal '1password', resource.password
+  end
+
+  test 'direct registration matches every configured invitation key' do
+    User.stubs(:invite_key).returns(email: Devise.email_regexp, username: /\A.+\z/)
+    invitee = User.invite!(email: 'invitee@example.org', username: 'invitee')
+
+    resource = @controller.send(:build_resource, email: ' Invitee@Example.org ', username: 'invitee', password: '1password')
+
+    assert_equal invitee.id, resource.id
+    assert_equal '1password', resource.password
+  end
+
+  test 'direct registration does not reuse an invitee when an invitation key differs' do
+    User.stubs(:invite_key).returns(email: Devise.email_regexp, username: /\A.+\z/)
+    User.invite!(email: 'invitee@example.org', username: 'invitee')
+
+    resource = @controller.send(:build_resource, email: 'invitee@example.org', username: 'another')
+
+    assert_predicate resource, :new_record?
+  end
+
+  test 'direct registration does not look up an invitee with missing or blank invitation keys' do
+    User.stubs(:invite_key).returns(email: Devise.email_regexp, username: /\A.+\z/)
+    User.invite!(email: 'invitee@example.org', username: 'invitee')
+    User.expects(:find_first_by_auth_conditions).never
+
+    [{}, {username: nil}, {username: ''}, {username: ' '}].each do |attributes|
+      @controller.send(:resource=, nil)
+      resource = @controller.send(:build_resource, attributes.merge(email: 'invitee@example.org'))
+
+      assert_predicate resource, :new_record?
+    end
+  end
+
+  test 'direct registration preserves case for case-sensitive invitation keys' do
+    User.stubs(:invite_key).returns(username: /\A.+\z/)
+    invitee = User.invite!(username: 'Invitee', email: 'invitee@example.org', skip_invitation: true)
+
+    resource = @controller.send(:build_resource, username: 'Invitee', password: '1password')
+
+    assert_equal invitee.id, resource.id
+    assert_equal '1password', resource.password
+
+    @controller.send(:resource=, nil)
+    resource = @controller.send(:build_resource, username: 'invitee')
+
+    assert_predicate resource, :new_record?
+  end
+
   test 'non-invited users may still sign up directly by themselves' do
     register_email = 'invitee@example.org'
     # sign_up the invitee

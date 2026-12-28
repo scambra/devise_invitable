@@ -1,5 +1,8 @@
-## Unreleased
+## 3.1.2
 
+- Match invited resources during direct registration using every configured
+  `invite_key` field, respecting Devise's case and whitespace normalization.
+  Skip the lookup when any required invitation key is missing or blank
 - Reject invitation links whose invite keys no longer match a registered
   resource, and never restore invite keys onto an already provisioned account
   (GHSA-x744-vr35-v2mg)
