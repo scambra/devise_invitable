@@ -1,4 +1,4 @@
-## Unreleased
+## 3.1.1
 
 - Protect pending invitation-key digests with a versioned, Devise-keyed HMAC,
   retain lookup and acceptance support for legacy SHA-256 digests, and clear
