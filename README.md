@@ -526,19 +526,23 @@ token. The HMAC uses a purpose-specific key derived by Devise's token generator
 and is cleared when the invitation is accepted, superseded, or revoked. It is
 pseudonymisation rather than anonymisation; pending invitation data must still
 be handled according to the application's privacy and retention obligations.
-Invitations created before this change may have an unkeyed SHA-256 digest or
+Invitations created before 3.1.1 may have an unkeyed SHA-256 digest or
 plaintext invite keys; their existing links remain supported.
 
-Active Record applications upgrading from 3.0.0 through 3.1.0 must allow the
-digest to be null and clear it from terminal invitations:
+When upgrading to 3.1.1 or later from 3.0.0 through 3.1.0, Active Record
+applications must allow the digest to be null and clear it from accepted,
+superseded, and revoked invitations:
 
 ```console
 rails generate devise_invitable:upgrade_invitation_digests
 rails db:migrate
 ```
 
-After verifying that no legacy digest remains, legacy matching and
-verification can be disabled globally or for an individual model:
+This migration does not convert pending legacy digests to HMAC digests.
+Existing invitation links remain supported while
+`allow_legacy_invite_key_digests` keeps its default value of `true`. Disabling
+legacy matching and verification is optional; do so only after verifying that
+no legacy digest remains:
 
 ```sql
 SELECT COUNT(*)
