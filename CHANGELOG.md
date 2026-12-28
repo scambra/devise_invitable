@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Add `invitations_dependent` with `:nullify` as the backwards-compatible
+  default and `:destroy` as an opt-in for resource-owned invitation records
+
+## 3.1.1
+
 - Protect pending invitation-key digests with a versioned, Devise-keyed HMAC,
   retain lookup and acceptance support for legacy SHA-256 digests, and clear
   digests when invitations are accepted, superseded, or revoked. Active Record
@@ -7,8 +12,6 @@
   `devise_invitable:upgrade_invitation_digests` and migrate
 - Add `allow_legacy_invite_key_digests` so applications can disable legacy
   digest lookup and verification after cleaning up their data
-- Add `invitations_dependent` with `:nullify` as the backwards-compatible
-  default and `:destroy` as an opt-in for resource-owned invitation records
 - Find the invited resource when it registers directly with its email in other
   case or with surrounding whitespace, following `case_insensitive_keys` and
   `strip_whitespace_keys`
