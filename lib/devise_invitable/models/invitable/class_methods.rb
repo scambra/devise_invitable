@@ -163,8 +163,6 @@ module Devise
         Devise::Models.config(self, :invitation_limit)
         Devise::Models.config(self, :invite_key)
         Devise::Models.config(self, :resend_invitation)
-        Devise::Models.config(self, :invited_by_class_name)
-        Devise::Models.config(self, :invited_by_foreign_key)
         Devise::Models.config(self, :invited_by_counter_cache)
         Devise::Models.config(self, :allow_insecure_sign_in_after_accept)
         Devise::Models.config(self, :require_password_on_accepting)
@@ -181,20 +179,6 @@ module Devise
           end
 
           @invitations_dependent = value
-        end
-
-        # Sets the deprecated +invited_by_class_name+ compatibility option.
-        # Invitations always use a polymorphic inviter association.
-        def invited_by_class_name=(value)
-          DeviseInvitable.warn_deprecated_invited_by_setting(:invited_by_class_name)
-          @invited_by_class_name = value
-        end
-
-        # Sets the deprecated +invited_by_foreign_key+ compatibility option.
-        # Invitations always use +invited_by_id+ and +invited_by_type+.
-        def invited_by_foreign_key=(value)
-          DeviseInvitable.warn_deprecated_invited_by_setting(:invited_by_foreign_key)
-          @invited_by_foreign_key = value
         end
 
         private

@@ -106,29 +106,23 @@ class ModelsTest < ActiveSupport::TestCase
     User.invitation_limit = old_invitation_limit
   end
 
-  test 'warns when deprecated invited_by settings are configured globally' do
-    DeviseInvitable.deprecator.expects(:warn).with(includes('invited_by_class_name')).twice
-    DeviseInvitable.deprecator.expects(:warn).with(includes('invited_by_foreign_key')).twice
+  test 'rejects removed invited_by settings configured globally' do
+    {invited_by_class_name: 'Admin', invited_by_foreign_key: :inviter_id}.each do |setting, value|
+      error = assert_raises(NoMethodError) { Devise.public_send("#{setting}=", value) }
 
-    Devise.invited_by_class_name = 'Admin'
-    Devise.invited_by_foreign_key = :inviter_id
-  ensure
-    Devise.invited_by_class_name = nil
-    Devise.invited_by_foreign_key = nil
+      assert_equal "#{setting}=", error.name.to_s
+      refute_respond_to Devise, setting
+    end
   end
 
-  test 'warns when deprecated invited_by settings are configured on a model' do
-    DeviseInvitable.deprecator.expects(:warn).with(includes('invited_by_class_name')).once
-    DeviseInvitable.deprecator.expects(:warn).with(includes('invited_by_foreign_key')).once
+  test 'rejects removed invited_by settings configured on a model' do
+    {invited_by_class_name: 'Admin', invited_by_foreign_key: :inviter_id}.each do |setting, value|
+      model = Class.new(User)
+      error = assert_raises(NoMethodError) { model.devise :invitable, setting => value }
 
-    model = Class.new(User) do
-      devise :invitable,
-             invited_by_class_name: 'Admin',
-             invited_by_foreign_key: :inviter_id
+      assert_equal "#{setting}=", error.name.to_s
+      refute_respond_to model, setting
     end
-
-    assert_equal 'Admin', model.invited_by_class_name
-    assert_equal :inviter_id, model.invited_by_foreign_key
   end
 
   test 'set a default value for validate_on_invite' do

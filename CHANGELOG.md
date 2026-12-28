@@ -2,6 +2,9 @@
 
 - Add `invitations_dependent` with `:nullify` as the backwards-compatible
   default and `:destroy` as an opt-in for resource-owned invitation records
+- Remove the deprecated, inactive `invited_by_class_name` and
+  `invited_by_foreign_key` settings. Remove them from Devise initializers and
+  model options when upgrading to 3.2; no replacement configuration is needed
 
 ## 3.1.1
 

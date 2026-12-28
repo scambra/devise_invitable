@@ -173,11 +173,11 @@ keys because no resource is persisted yet.
 *   `resend_invitation`: resend invitation if user with invited status is
 invited again. Enabled by default.
 
-*   `invited_by_class_name` and `invited_by_foreign_key` are deprecated and
-have no effect. This applies to both initializer configuration and options
-passed to `devise :invitable` on a model. Invitations always use the
-polymorphic `invited_by_id` and `invited_by_type` columns in the shared
-invitations table.
+*   `invited_by_class_name` and `invited_by_foreign_key` were removed in 3.2
+after being deprecated as settings with no effect. Remove them from
+initializers and options passed to `devise :invitable` on a model; no
+replacement configuration is needed. Invitations always use the polymorphic
+`invited_by_id` and `invited_by_type` columns in the shared invitations table.
 
 *   `create_resource_on_invitation`: create a placeholder resource when the
 invitation is sent. It is disabled by default, so only the invitation record is
@@ -573,6 +573,13 @@ config.allow_legacy_invite_key_digests = false
 # Or on one model:
 devise :invitable, allow_legacy_invite_key_digests: false
 ```
+
+Expiration alone does not clear a legacy digest: expired invitations still
+count as pending for invite-key matching. Before disabling legacy support,
+revoke or delete expired legacy invitations according to the application's
+retention policy, and account for any unsent invitations that may still be
+delivered later. Invitations do not expire when `invite_for` is `0` (the
+default).
 
 With `create_resource_on_invitation: true`, the resource and any additional
 attributes or associations supplied to `invite!` are persisted immediately.

@@ -41,14 +41,6 @@ module Devise
   #   config.resend_invitation = false
   mattr_accessor :resend_invitation, default: true
 
-  # Deprecated compatibility setting. Invitations now always use a polymorphic
-  # invited_by association.
-  mattr_accessor :invited_by_class_name, default: nil
-
-  # Deprecated compatibility setting. The shared invitations table always uses
-  # invited_by_id and invited_by_type.
-  mattr_accessor :invited_by_foreign_key, default: nil
-
   # Public: The column name used for counter_cache column. If this is nil,
   # the #invited_by association is declared without counter_cache. (default: nil)
   mattr_accessor :invited_by_counter_cache, default: nil
@@ -97,18 +89,8 @@ module Devise
   # an independently acceptable application-specific context.
   mattr_accessor :supersede_other_invitations_on_accept, default: true
 
-  # Validates and warns on configuration writes while retaining mattr_accessor storage.
+  # Validates configuration writes while retaining mattr_accessor storage.
   module InvitableConfiguration
-    def invited_by_class_name=(value)
-      DeviseInvitable.warn_deprecated_invited_by_setting(:invited_by_class_name)
-      super
-    end
-
-    def invited_by_foreign_key=(value)
-      DeviseInvitable.warn_deprecated_invited_by_setting(:invited_by_foreign_key)
-      super
-    end
-
     def invitations_dependent=(value)
       unless DeviseInvitable::INVITATIONS_DEPENDENT_VALUES.include?(value)
         raise ArgumentError, 'invitations_dependent must be :nullify or :destroy'

@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'active_support/deprecation'
 require 'devise_invitable/models/authenticatable'
 require 'devise_invitable/models/invitable/class_methods'
 require 'devise_invitable/models/invitable/invitation_lifecycle'

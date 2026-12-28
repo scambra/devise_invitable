@@ -33,22 +33,9 @@ module DeviseInvitable
     raise ArgumentError,
           'Devise.invitation_delivery_job must respond to perform_later'
   end
-
-  def self.deprecator
-    @deprecator ||= ActiveSupport::Deprecation.new('3.0', 'DeviseInvitable')
-  end
-
-  def self.warn_deprecated_invited_by_setting(setting)
-    deprecator.warn(
-      "The #{setting} setting is deprecated and has no effect. " \
-      'Invitations now always use a polymorphic invited_by association ' \
-      'with invited_by_id and invited_by_type.'
-    )
-  end
 end
 
 require 'devise'
-require 'active_support/deprecation'
 require 'devise_invitable/routes'
 require 'devise_invitable/rails'
 require 'devise_invitable/configuration'
