@@ -518,9 +518,11 @@ end
 The first accepted invitation provisions the resource normally. Later
 invitations run the acceptance callbacks with their own `invitation_data`, but
 cannot replace or require the existing password and do not automatically sign
-the resource in. Invitation data is a bearer credential; applications must
-re-check referenced resources, authorization, and current roles when accepting
-it.
+the resource in. Later invitations also leave the resource's invite keys
+unchanged and are rejected if those keys no longer match the invitation
+(for example, after a confirmed email change). Invitation data is a bearer
+credential; applications must re-check referenced resources, authorization,
+and current roles when accepting it.
 
 Placeholder resources expose `invitation_pending?`. Pending placeholders are
 rejected by both Devise's password validation and

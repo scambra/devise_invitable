@@ -190,6 +190,43 @@ class InvitationTest < ActionDispatch::IntegrationTest
     assert user.invitation_accepted_at
   end
 
+  test 'an old invitation cannot restore a confirmed email change over HTTP' do
+    original_create_resource = User.create_resource_on_invitation
+    original_supersede = User.supersede_other_invitations_on_accept
+    User.create_resource_on_invitation = false
+    User.supersede_other_invitations_on_accept = false
+
+    first_token = User.invite!(email: 'old@example.com').raw_invitation_token
+    second_token = User.invite!(email: 'old@example.com').raw_invitation_token
+    user = User.accept_invitation!(
+      invitation_token: first_token,
+      password: '123456789',
+      password_confirmation: '123456789'
+    )
+    user = User.find(user.id)
+    user.bio = 'Registered user'
+    user.update!(email: 'new@example.com')
+    assert user.confirm
+    assert_equal 'new@example.com', user.reload.email
+
+    get accept_user_invitation_path, params: {invitation_token: second_token}
+
+    assert_redirected_to root_path
+    assert_equal 'The invitation token provided is not valid!', flash[:alert]
+
+    put user_invitation_path, params: {user: {invitation_token: second_token}}
+
+    assert_select '#error_explanation', text: /Invitation token is invalid/
+    assert_equal 'new@example.com', user.reload.email
+    assert user.valid_password?('123456789')
+    assert_no_difference('ActionMailer::Base.deliveries.size') do
+      User.send_reset_password_instructions(email: 'old@example.com')
+    end
+  ensure
+    User.create_resource_on_invitation = original_create_resource
+    User.supersede_other_invitations_on_accept = original_supersede
+  end
+
   test 'user with invites left should be able to send an invitation' do
     User.stubs(:invitation_limit).returns(1)
 

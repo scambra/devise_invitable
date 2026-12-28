@@ -21,7 +21,7 @@ module Devise
 
           invitation, invite_key = invitation_and_key_from_token(original_token)
           invitable = resource_for_invitation(invitation, invite_key)
-          if invitation.nil? || !invitable.valid_invitation?
+          unless invitation && invitable.valid_invitation? && invitation_matches_resource?(invitable, invite_key)
             invitable.errors.add(:invitation_token, :invalid)
           end
           invitable unless only_valid && invitable.errors.present?
@@ -31,9 +31,18 @@ module Devise
 
         def resource_for_invitation(invitation, invite_key)
           invitable = invitation&.invitable || new(invite_key || {})
-          invitable.assign_attributes(invite_key) if invitation && invite_key.present?
+          if invitation && invite_key.present? && !invitable.resource_previously_provisioned?
+            invitable.assign_attributes(invite_key)
+          end
           invitable.instance_variable_set(:@current_invitation, invitation)
           invitable
+        end
+
+        def invitation_matches_resource?(invitable, invite_key)
+          return true if invite_key.blank? || !invitable.resource_previously_provisioned?
+
+          # An old link must never restore a registered account's former keys.
+          normalized_invite_keys(invitable.attributes) == normalized_invite_keys(invite_key)
         end
 
         def invitation_and_key_from_token(original_token)
