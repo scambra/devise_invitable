@@ -13,6 +13,32 @@
   case or with surrounding whitespace, following `case_insensitive_keys` and
   `strip_whitespace_keys`
 
+### Upgrading from 3.0.0 through 3.1.0
+
+Active Record applications must generate and run the digest upgrade migration:
+
+```console
+rails generate devise_invitable:upgrade_invitation_digests
+rails db:migrate
+```
+
+The migration allows `invite_key_digest` to be null and clears it from
+accepted, superseded, and revoked invitations. It does not convert pending
+legacy digests to HMAC digests. Existing invitation links remain supported
+with the default configuration.
+
+Version 3.1.0 already protected random invitation tokens with Devise's HMAC
+and encrypted acceptance payloads with AES-256-GCM. Version 3.1.1 extends HMAC
+protection to stored invitation-key digests, such as those used to match email
+addresses, and clears them when invitations are accepted, superseded, or
+revoked.
+
+Disabling legacy digest support is optional. Leave
+`allow_legacy_invite_key_digests` enabled until no legacy digests remain; see
+the verification query and configuration examples in the
+[README](README.md#privacy-and-data-retention). The email normalization fix
+requires no application changes.
+
 ## 3.1.0
 
 - Add bounded, encrypted `invitation_data` for application-specific acceptance
