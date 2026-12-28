@@ -1,3 +1,9 @@
+## Unreleased
+
+- Reject invitation links whose invite keys no longer match a registered
+  resource, and never restore invite keys onto an already provisioned account
+  (GHSA-x744-vr35-v2mg)
+
 ## 3.1.1
 
 - Protect pending invitation-key digests with a versioned, Devise-keyed HMAC,
