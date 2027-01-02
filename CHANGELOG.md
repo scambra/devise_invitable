@@ -5,6 +5,8 @@
 - Remove the deprecated, inactive `invited_by_class_name` and
   `invited_by_foreign_key` settings. Remove them from Devise initializers and
   model options when upgrading to 3.2; no replacement configuration is needed
+- Stop `invite_mail!` from modifying the attributes passed to it, so the same
+  hash can be used to send the invitation again
 
 ## 3.1.2
 

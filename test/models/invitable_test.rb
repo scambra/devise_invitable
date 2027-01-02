@@ -262,6 +262,16 @@ class InvitableTest < ActiveSupport::TestCase
     assert_instance_of Mail::Message, mail
   end
 
+  test 'should not modify the attributes passed to invite_mail!' do
+    attributes = {email: 'valid@example.com', username: 'valid', skip_invitation: false}
+    original_attributes = attributes.dup
+
+    2.times do
+      assert_instance_of Mail::Message, User.invite_mail!(attributes)
+      assert_equal original_attributes, attributes
+    end
+  end
+
   test 'should disallow login when invited' do
     invited_user = User.invite!(email: 'valid@email.com')
     refute invited_user.valid_password?('1234')

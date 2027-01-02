@@ -79,7 +79,7 @@ module Devise
         # Creates an invitation like .invite!, but returns the mail delivery
         # result instead of the invited resource.
         def invite_mail!(attributes = {}, invited_by = nil, options = {}, &block)
-          _invite(attributes, invited_by, options, &block).last
+          _invite(attributes.dup, invited_by, options, &block).last
         end
 
         # Accepts an invitation and returns the invited resource.
